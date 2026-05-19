@@ -33,9 +33,17 @@ module.exports = {
       const ynBNBx = '0x32C830f5c34122C6afB8aE87ABA541B7900a2C5F'
       const ynCoBTCk = '0x132376b153d3cFf94615fe25712DB12CaAADf547'
       const ynBfBTCk = '0x1B015705214bdcAAf43E8EDeCa13023143224Ab7'
+      // CoBTC and bfBTC have no CoinGecko price; use WBTC (8 dec, priced) as proxy
+      const WBTC_BSC = '0x0555E30da8f98308EdB960aa94C0Db47230d2B9c'
 
-  
-      return api.erc4626Sum({ calls: [ynBNB, ynBTCk, ynBNBx, ynCoBTCk, ynBfBTCk], isOG4626: true})
+      await api.erc4626Sum({ calls: [ynBNB, ynBTCk, ynBNBx], isOG4626: true })
+
+      const [coBTCAssets, bfBTCAssets] = await api.multiCall({
+        abi: 'uint256:totalAssets',
+        calls: [ynCoBTCk, ynBfBTCk],
+      })
+      api.add(WBTC_BSC, coBTCAssets)
+      api.add(WBTC_BSC, bfBTCAssets)
     }
   },
 }
